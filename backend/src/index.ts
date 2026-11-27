@@ -26,3 +26,15 @@ app.use(errorHandler);
 app.listen(PORT, () => {
   console.log(`➡️  Server running on port ${PORT}`);
 });
+
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://ton-frontend.vercel.app",
+];
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  }),
+);
