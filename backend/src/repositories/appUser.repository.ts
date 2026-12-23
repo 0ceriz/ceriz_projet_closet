@@ -15,6 +15,7 @@ const findAll = async (): Promise<AppUserDb[]> => {
       email,
       password_hash,
       picture_url,
+      picture_key,
       created_at,
       updated_at
     FROM app_user
@@ -34,6 +35,7 @@ const findById = async (id: AppUserId): Promise<AppUserDb | null> => {
       email,
       password_hash,
       picture_url,
+      picture_key,
       created_at,
       updated_at
     FROM app_user
@@ -53,6 +55,7 @@ const findByEmail = async (email: string): Promise<AppUserDb | null> => {
       email,
       password_hash,
       picture_url,
+      picture_key,
       created_at,
       updated_at
     FROM app_user
@@ -72,6 +75,7 @@ const findByPseudo = async (pseudo: string): Promise<AppUserDb | null> => {
       email,
       password_hash,
       picture_url,
+      picture_key,
       created_at,
       updated_at
     FROM app_user
@@ -91,15 +95,17 @@ const create = async (
       pseudo,
       email,
       password_hash,
-      picture_url
+      picture_url,
+      picture_key
     )
-    VALUES ($1, $2, $3, $4)
+    VALUES ($1, $2, $3, $4, $5)
     RETURNING
       id,
       pseudo,
       email,
       password_hash,
       picture_url,
+      picture_key,
       created_at,
       updated_at;
   `;
@@ -175,6 +181,31 @@ const updateById = async (
   return result.rows[0] ?? null;
 };
 
+const updatePictureKey = async (
+  id: AppUserId,
+  pictureKey: string | null,
+): Promise<AppUserDb | null> => {
+  const query = `
+    UPDATE app_user
+    SET
+      picture_key = $2,
+      updated_at = NOW()
+    WHERE id = $1
+    RETURNING
+      id,
+      pseudo,
+      email,
+      password_hash,
+      picture_url,
+      picture_key,
+      created_at,
+      updated_at;
+  `;
+
+  const result = await pool.query<AppUserDb>(query, [id, pictureKey]);
+  return result.rows[0] ?? null;
+};
+
 const deleteById = async (id: AppUserId): Promise<boolean> => {
   const query = `
     DELETE FROM app_user
@@ -194,4 +225,5 @@ export const appUserRepository = {
   create,
   deleteById,
   updateById,
+  updatePictureKey,
 };
